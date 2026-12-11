@@ -12,16 +12,34 @@
 [<img src="https://img.shields.io/static/v1?label=&message=service&color=yellow" />](https://github.com/topics/service)
 [<img src="https://img.shields.io/static/v1?label=&message=Web%20Scraping&color=important" />](https://github.com/topics/web-scraping)
 
+- [What is a Python script as a service?](#what-is-a-python-script-as-a-service)
 - [Setting Up](#setting-up)
 - [Create A Systemd Service](#create-a-systemd-service)
 - [Create A Windows Service](#create-a-windows-service)
 - [Easier Windows Service Using NSSM](#easier-windows-service-using-nssm)
+- [Practical use cases](#practical-use-cases)
+- [Why choose Oxylabs?](#why-choose-oxylabs)
+- [FAQ](#faq)
+- [Learn more](#learn-more)
+- [Contacts](#contacts)
 
 A service (also known as a "daemon") is a process that performs tasks in the background and responds to system events.
 
 Services can be written using any language. We use Python in these examples as it is one of the most versatile languages out there.
 
 For more information, be sure to read [our blogpost on the subject](https://oxylabs.io/blog/python-script-service-guide?utm_source=github&utm_medium=referral&utm_content=python-script-service-guide&groupid=877).
+
+## What is a Python script as a service?
+
+Running a Python script as a service means handing it to the operating system's service
+manager — systemd on Linux, the Service Control Manager on Windows — so it starts at boot, runs
+in the background, restarts if it dies, and is stopped and started like anything else on the
+machine.
+
+For a scraper this is the step between "it works on my laptop" and "it runs". A long-lived
+collection job needs to survive reboots, log somewhere durable, and shut down cleanly when
+asked, so it does not leave a half-written file behind. This guide covers all three routes:
+a systemd unit, a native Windows service with `pywin32`, and the shorter NSSM path.
 
 ## Setting Up
 
@@ -274,3 +292,54 @@ PS C:\Users\User\Scraper> .\venv\Scripts\pip install pypiwin32
 ```
 
 A fully working script can be found [here](src/nssm/simple_scrape.py).
+
+## Practical use cases
+
+| Use case | What it shows |
+| --- | --- |
+| Scheduled collection | A scraper that runs on its own schedule instead of from your terminal |
+| Restart on failure | The service manager bringing the process back after a crash or a reboot |
+| Graceful shutdown | Handling OS signals so a run stops between items rather than mid-write |
+| Linux deployment | A systemd unit file, enabled and started like any other service |
+| Windows deployment | A native Windows service, written with `pywin32` |
+| Simpler Windows setup | NSSM wrapping an existing executable, with no service code to write |
+
+## Why choose Oxylabs?
+
+- **Access handled for you:** JavaScript rendering, proxy rotation and traffic challenges are the service's problem, not your code's.
+- **Built for scale:** the same infrastructure behind millions of daily requests, with a 195+ country proxy pool underneath.
+- **Output you can use:** Markdown, HTML, structured JSON or a screenshot, chosen per request.
+- **Pay for results, not attempts:** you are charged for successfully delivered results — see [pricing](https://oxylabs.io/products/web-api/scrape/pricing?utm_source=github&utm_medium=referral&utm_content=python-script-service-guide&groupid=877).
+- **Support around the clock:** 24/7 support, trusted by 15,000+ clients globally.
+
+To evaluate our products before purchasing, you may request a free trial by submitting an inquiry. Free trials are subject to approval and involve no upfront commitment.
+
+## FAQ
+
+### systemd or cron?
+
+cron starts a process on a schedule and forgets it. systemd supervises a long-running one — restart policies, dependencies, logging through journald. For a scraper that runs continuously or must come back after a failure, systemd. For a job that runs at 03:00 and exits, cron is enough.
+
+### Why does my service need to handle signals?
+
+Because the service manager asks it to stop with `SIGTERM`, and the default is to die immediately. Catching it lets the script finish the current item and close its files — which is why the example below sets a handler before the main loop.
+
+### Do I need to bundle the script into an executable on Windows?
+
+For the NSSM route, yes — NSSM wraps an `.exe`, which is what the PyInstaller step below produces. The `pywin32` route runs the Python file directly.
+
+### How do I run a scraper on a schedule without managing a server?
+
+Have the collection itself run elsewhere: [Web API](https://oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=python-script-service-guide&groupid=877) accepts a request and returns the result, so the only thing you schedule is a small client. See the [documentation](https://developers.oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=python-script-service-guide&groupid=877).
+
+## Learn more
+
+- [Web API](https://oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=python-script-service-guide&groupid=877) — managed collection, so there is less to keep running, and its [documentation](https://developers.oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=python-script-service-guide&groupid=877)
+- [Python script as a service](https://oxylabs.io/blog/python-script-service-guide?utm_source=github&utm_medium=referral&utm_content=python-script-service-guide&groupid=877) — the full write-up
+- [Automating recurring scraping jobs](https://github.com/oxylabs/how-to-automate-recurring-scraping-jobs-with-scheduler)
+- [Pricing](https://oxylabs.io/products/web-api/scrape/pricing?utm_source=github&utm_medium=referral&utm_content=python-script-service-guide&groupid=877)
+- [Web scraping tutorials](https://github.com/oxylabs/web-scraping-tutorials)
+
+## Contacts
+
+If you have questions or need support, reach out at [support@oxylabs.io](mailto:support@oxylabs.io), through live chat on the [Oxylabs Dashboard](https://dashboard.oxylabs.io/?utm_source=github&utm_medium=referral&utm_content=python-script-service-guide&groupid=877), or join our [Discord community](https://discord.gg/Pds3gBmKMH). You can also watch on [YouTube](https://www.youtube.com/@oxylabs) and follow Oxylabs on [GitHub](https://github.com/oxylabs). For enterprise inquiries, contact your dedicated account manager.
